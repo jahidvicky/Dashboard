@@ -15,9 +15,12 @@ const STATUS = {
         label: "Not requested",
         cls: "bg-yellow-100 text-yellow-700",
     },
-
+    BOOKING: {
+        label: "Booking in progress / verification required",
+        cls: "bg-orange-100 text-orange-700",
+    },
     ARRANGED: {
-        label: "Pickup scheduled",
+        label: "E-Return created",
         cls: "bg-blue-100 text-blue-700",
     },
 
@@ -44,7 +47,7 @@ const STATUS = {
 const getStatus = (item) => STATUS[item?.pickupStatus] || STATUS.PENDING;
 
 const canArrange = (item) =>
-    ["PENDING", "FAILED", undefined, null].includes(item?.pickupStatus);
+    ["PENDING", undefined, null].includes(item?.pickupStatus);
 
 const formatPickupDate = (d) =>
     d ? dayjs(d, "YYYYMMDD").format("MMM D, YYYY") : "-";
@@ -166,7 +169,7 @@ const FrameDonation = () => {
         const confirm = await Swal.fire({
             icon: "question",
             title: "Arrange free pickup?",
-            html: `Loomis will be booked to collect frames from <b>${item.name}</b>.`,
+            text: `Continue with creating a Loomis E-Return for ${item.name}?`,
             showCancelButton: true,
             confirmButtonText: "Arrange pickup",
             confirmButtonColor: BRAND_RED,
@@ -189,13 +192,26 @@ const FrameDonation = () => {
 
             await Swal.fire({
                 icon: "success",
-                title: "Pickup scheduled",
+                title: "E-Return created successfully",
                 html: `
-                    <div style="text-align:left;display:inline-block">
-                        <div><b>Confirmation ID:</b> ${updated.loomisConfirmationId || "-"}</div>
-                        <div><b>Date:</b> ${formatPickupDate(updated.pickupDate)}</div>
-                        <div><b>Window:</b> ${formatPickupTime(updated.pickupReadyTime)} to ${formatPickupTime(updated.pickupCloseTime)}</div>
-                    </div>`,
+        <div style="text-align:left;display:inline-block">
+            <div>
+                <b>E-Return ID:</b>
+                ${updated.loomisEReturnId || "-"}
+            </div>
+            <div>
+                <b>Shipment Number:</b>
+                ${updated.loomisShipmentNumber || "-"}
+            </div>
+            <div>
+                <b>Tracking / PIN:</b>
+                ${updated.loomisTrackingNumber || "-"}
+            </div>
+            <div>
+                <b>Shipping Date:</b>
+                ${formatPickupDate(updated.pickupDate)}
+            </div>
+        </div>`,
                 confirmButtonColor: BRAND_RED,
             });
         } catch (error) {
@@ -249,21 +265,30 @@ const FrameDonation = () => {
                     icon: "info",
                     title: "Not picked up yet",
                     html: `
-            <div style="text-align:left;display:inline-block">
-                <div>The driver hasn't collected the parcel yet.</div>
-                <div style="margin-top:8px">
-                    <b>Scheduled:</b>
-                    ${formatPickupDate(item.pickupDate)},
-                    ${formatPickupTime(item.pickupReadyTime)}
-                    to
-                    ${formatPickupTime(item.pickupCloseTime)}
-                </div>
-                <div>
-                    <b>Confirmation ID:</b>
-                    ${res.data.confirmationId || "-"}
-                </div>
-            </div>
-        `,
+    <div style="text-align:left;display:inline-block">
+        <div>
+            No pickup or delivery scan has been reported yet.
+        </div>
+        <div style="margin-top:8px">
+            <b>Shipping date:</b>
+            ${item.pickupDate
+                            ? formatPickupDate(item.pickupDate)
+                            : "-"}
+        </div>
+        <div style="margin-top:8px">
+            <b>E-Return ID:</b>
+            ${res.data.eReturnId || "-"}
+        </div>
+        <div>
+            <b>Shipment Number:</b>
+            ${res.data.shipmentNumber || "-"}
+        </div>
+        <div>
+            <b>Tracking / PIN:</b>
+            ${res.data.trackingNumber || "-"}
+        </div>
+    </div>
+`,
                     confirmButtonColor: BRAND_RED,
                 });
             }
@@ -514,6 +539,18 @@ const FrameDonation = () => {
                             <div>
                                 <h3 className="mb-2 text-lg font-bold">Free pickup</h3>
 
+                                {selected.pickupStatus === "BOOKING" && (
+                                    <div className="mb-3 rounded border border-orange-200 bg-orange-50 p-3 text-sm text-orange-800">
+                                        <p className="font-semibold">
+                                            Booking outcome requires verification
+                                        </p>
+                                        <p className="mt-1">
+                                            Do not retry the E-Return yet. Verify the existing booking
+                                            with Loomis before attempting another booking.
+                                        </p>
+                                    </div>
+                                )}
+
                                 <table className="w-full border-collapse">
                                     <tbody>
                                         <DetailRow label="Status">
@@ -527,10 +564,8 @@ const FrameDonation = () => {
                                         )}
 
                                         {selected.pickupDate && (
-                                            <DetailRow label="Pickup date">
-                                                {formatPickupDate(selected.pickupDate)},{" "}
-                                                {formatPickupTime(selected.pickupReadyTime)} to{" "}
-                                                {formatPickupTime(selected.pickupCloseTime)}
+                                            <DetailRow label="Shipping date">
+                                                {formatPickupDate(selected.pickupDate)}
                                             </DetailRow>
                                         )}
 
