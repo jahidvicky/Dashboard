@@ -16,4 +16,14 @@ const API = axios.create({
   withCredentials: true,
 });
 
+// Attach the saved login token to every request, including pages opened in a
+// new tab (e.g. the manifest viewer) before AuthContext has run.
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token && !config.headers?.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 export default API;

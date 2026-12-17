@@ -81,7 +81,7 @@ const Login = () => {
       Toast.fire({ icon: "success", title: "OTP verified!" });
       setStep(3); // Move to reset password
     } catch (err) {
-      Toast.fire({ icon: "error", title: "Invalid OTP" });
+      Toast.fire({ icon: "error", title: err.response?.data?.message || "Invalid OTP" });
     } finally {
       setOtpVerifyLoading(false);
     }
@@ -91,7 +91,7 @@ const Login = () => {
   const resetPassword = async () => {
     setResetLoading(true);
     try {
-      await API.post("/auth/reset-password", { email: resetEmail, newPassword });
+      await API.post("/auth/reset-password", { email: resetEmail, otp, newPassword });
       Toast.fire({ icon: "success", title: "Password reset successfully!" });
       // Reset all states and go back to login
       setStep(0);
@@ -99,7 +99,10 @@ const Login = () => {
       setOtp("");
       setNewPassword("");
     } catch (err) {
-      Toast.fire({ icon: "error", title: "Failed to reset password" });
+      Toast.fire({
+        icon: "error",
+        title: err.response?.data?.message || "Failed to reset password",
+      });
     } finally {
       setResetLoading(false);
     }
