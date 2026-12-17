@@ -9,6 +9,8 @@ export function getSupportSocket() {
         socket = io(SOCKET_URL, {
             path: "/socket.io/",
             transports: ["websocket"],
+            // The server only lets logged-in dashboard users act as support agents.
+            auth: (cb) => cb({ token: localStorage.getItem("token") }),
         });
     }
     return socket;

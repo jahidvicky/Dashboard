@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import API, { IMAGE_URL } from "../../API/Api";
 import { toast } from "react-toastify"; // remove if you use a different toast lib
 
-const emptyForm = { title: "", address: "", mapQuery: "", image: null };
+const emptyForm = { title: "", address: "", mapQuery: "", phone: "", hours: "10:00 AM – 6:00 PM", image: null };
 
 const resolveImgSrc = (img) => {
     if (!img) return null;
@@ -56,6 +56,8 @@ const AtalLocation = () => {
             fd.append("title", form.title);
             fd.append("address", form.address);
             fd.append("mapQuery", form.mapQuery);
+            fd.append("phone", form.phone || "");
+            fd.append("hours", form.hours || "");
             if (form.image) fd.append("image", form.image);
 
             if (editId) {
@@ -84,6 +86,8 @@ const AtalLocation = () => {
             title: loc.title,
             address: loc.address,
             mapQuery: loc.mapQuery,
+            phone: loc.phone || "",
+            hours: loc.hours || "10:00 AM – 6:00 PM",
             image: null,
         });
         setPreview(resolveImgSrc(loc.image));
@@ -130,6 +134,28 @@ const AtalLocation = () => {
                         onChange={handleChange}
                         required
                         placeholder="Full address"
+                        className="w-full border rounded px-3 py-2"
+                    />
+                </div>
+
+                <div>
+                    <label className="block text-sm font-medium mb-1">Phone</label>
+                    <input
+                        name="phone"
+                        value={form.phone}
+                        onChange={handleChange}
+                        placeholder="e.g. 1-866-242-3545"
+                        className="w-full border rounded px-3 py-2"
+                    />
+                </div>
+
+                <div>
+                    <label className="block text-sm font-medium mb-1">Opening hours</label>
+                    <input
+                        name="hours"
+                        value={form.hours}
+                        onChange={handleChange}
+                        placeholder="e.g. 10:00 AM – 6:00 PM"
                         className="w-full border rounded px-3 py-2"
                     />
                 </div>
@@ -210,6 +236,7 @@ const AtalLocation = () => {
                             <th className="p-3">Image</th>
                             <th className="p-3">Title</th>
                             <th className="p-3">Address</th>
+                            <th className="p-3">Phone / Hours</th>
                             <th className="p-3">Actions</th>
                         </tr>
                     </thead>
@@ -225,6 +252,11 @@ const AtalLocation = () => {
                                 </td>
                                 <td className="p-3 font-medium">{loc.title}</td>
                                 <td className="p-3 text-gray-600">{loc.address}</td>
+                                <td className="p-3 text-gray-600">
+                                    {loc.phone || "—"}
+                                    <br />
+                                    {loc.hours || "—"}
+                                </td>
                                 <td className="p-3 space-x-2">
                                     <button
                                         onClick={() => handleEdit(loc)}

@@ -2,6 +2,12 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { CHAT_API_URL } from "../../API/Api";
 import { getSupportSocket } from "../../utils/supportSocket";
 
+// The support endpoints need the dashboard login token.
+const authHeaders = () => {
+    const token = localStorage.getItem("token");
+    return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
 export default function SupportChatAdmin() {
     const socketRef = useRef(null);
     const [chats, setChats] = useState([]);
@@ -30,7 +36,7 @@ export default function SupportChatAdmin() {
 
     /* ── Load all chats ── */
     useEffect(() => {
-        fetch(`${CHAT_API_URL}/support`)
+        fetch(`${CHAT_API_URL}/support`, { headers: authHeaders() })
             .then((r) => r.json())
             .then((d) => setChats(d.chats || []));
     }, []);
@@ -113,7 +119,7 @@ export default function SupportChatAdmin() {
 
         socketRef.current?.emit("admin:join", { chatId: chat._id });
 
-        const res = await fetch(`${CHAT_API_URL}/support/${chat._id}`);
+        const res = await fetch(`${CHAT_API_URL}/support/${chat._id}`, { headers: authHeaders() });
         const data = await res.json();
         setMessages(data.chat?.messages || []);
     };
@@ -131,7 +137,7 @@ export default function SupportChatAdmin() {
                 `${CHAT_API_URL}/support/${selectedChat._id}/assign`,
                 {
                     method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "application/json", ...authHeaders() },
                     body: JSON.stringify({ adminId: adminId || null }),
                 }
             );
@@ -185,6 +191,7 @@ export default function SupportChatAdmin() {
         if (!selectedChat) return;
         await fetch(`${CHAT_API_URL}/support/${selectedChat._id}/close`, {
             method: "PATCH",
+            headers: authHeaders(),
         });
     };
 
